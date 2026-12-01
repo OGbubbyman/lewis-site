@@ -26,8 +26,8 @@
   .bar.gpu { stroke: var(--text); opacity: .85; }
   .big   { font-size: 168px; font-weight: 700; fill: var(--text); letter-spacing: -6px; }
   .deg   { font-size: 64px; font-weight: 600; fill: var(--accent); }
-  .lbl   { font-size: 30px; font-weight: 600; fill: var(--muted); letter-spacing: 6px; }
-  .val   { font-size: 52px; font-weight: 700; fill: var(--text); }
+  .lbl   { font-size: 26px; font-weight: 600; fill: var(--muted); letter-spacing: 4px; }
+  .val   { font-size: 88px; font-weight: 700; fill: var(--text); letter-spacing: -2px; }
   .unit  { font-size: 28px; font-weight: 600; fill: var(--muted); }
   .clock { font-size: 40px; font-weight: 600; fill: var(--muted); letter-spacing: 2px; }
   .hot .bar:not(.gpu) { stroke: #ff1e1e; }
@@ -59,16 +59,16 @@
     <circle class="bar gpu" cx="320" cy="320" r="262" stroke-width="12" id="barGpu"/>
 
     <text class="clock" x="320" y="150" text-anchor="middle" id="clock">--:--</text>
-    <text class="lbl"   x="320" y="200" text-anchor="middle">CPU</text>
-    <text x="320" y="352" text-anchor="middle"><tspan class="big" id="cpuT">--</tspan><tspan class="deg" dy="-78">°C</tspan></text>
+    <text class="lbl" x="170" y="290" text-anchor="middle">CPU</text>
+    <text x="170" y="375" text-anchor="middle"><tspan class="val" id="cpuT">--</tspan><tspan class="unit">°</tspan></text>
 
-    <text class="lbl" x="212" y="430" text-anchor="middle">GPU</text>
-    <text x="212" y="490" text-anchor="middle"><tspan class="val" id="gpuT">--</tspan><tspan class="unit">°</tspan></text>
+    <text class="lbl" x="320" y="290" text-anchor="middle">GPU</text>
+    <text x="320" y="375" text-anchor="middle"><tspan class="val" id="gpuT">--</tspan><tspan class="unit">°</tspan></text>
 
-    <text class="lbl" x="428" y="430" text-anchor="middle">LIQUID</text>
-    <text x="428" y="490" text-anchor="middle"><tspan class="val" id="liqT">--</tspan><tspan class="unit">°</tspan></text>
+    <text class="lbl" x="470" y="290" text-anchor="middle">LIQUID</text>
+    <text x="470" y="375" text-anchor="middle"><tspan class="val" id="liqT">--</tspan><tspan class="unit">°</tspan></text>
 
-    <text x="320" y="560" text-anchor="middle"><tspan class="unit" id="loads">CPU --% · GPU --%</tspan></text>
+    <text x="320" y="470" text-anchor="middle"><tspan class="unit" id="loads">CPU --% · GPU --%</tspan></text>
   </svg>
 </div>
 
