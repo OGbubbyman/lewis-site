@@ -60,27 +60,29 @@
     <circle class="bar gpu" cx="320" cy="320" r="262" stroke-width="12" id="barGpu"/>
 
     <text class="clock" x="320" y="150" text-anchor="middle" id="clock">NZXT</text>
-    <text class="lbl" x="205" y="230" text-anchor="middle">CPU</text>
-    <text x="205" y="310" text-anchor="middle"><tspan class="val" id="cpuT">--</tspan><tspan class="unit">°</tspan></text>
+    <g id="m_cpu"><text class="lbl" x="0" y="0" text-anchor="middle">CPU</text>
+      <text x="0" y="80" text-anchor="middle"><tspan class="val" id="cpuT">--</tspan><tspan class="unit">°</tspan></text></g>
+    <g id="m_gpu"><text class="lbl" x="0" y="0" text-anchor="middle">GPU</text>
+      <text x="0" y="80" text-anchor="middle"><tspan class="val" id="gpuT">--</tspan><tspan class="unit">°</tspan></text></g>
+    <g id="m_liq"><text class="lbl" x="0" y="0" text-anchor="middle">LIQUID</text>
+      <text x="0" y="80" text-anchor="middle"><tspan class="val" id="liqT">--</tspan><tspan class="unit">°</tspan></text></g>
 
-    <text class="lbl" x="435" y="230" text-anchor="middle">GPU</text>
-    <text x="435" y="310" text-anchor="middle"><tspan class="val" id="gpuT">--</tspan><tspan class="unit">°</tspan></text>
-
-    <text class="lbl" x="320" y="385" text-anchor="middle">LIQUID</text>
-    <text x="320" y="465" text-anchor="middle"><tspan class="val" id="liqT">--</tspan><tspan class="unit">°</tspan></text>
-
-    <text x="320" y="535" text-anchor="middle"><tspan class="lbl">RAM </tspan><tspan class="ramv" id="ramP">--</tspan><tspan class="ramv">%</tspan></text>
+    <text id="m_ram" x="320" y="535" text-anchor="middle"><tspan class="lbl">RAM </tspan><tspan class="ramv" id="ramP">--</tspan><tspan class="ramv">%</tspan></text>
   </svg>
 </div>
 
 <div id="setup">
   <div class="wrap">
     <h1>Lewis's Kraken theme</h1>
-    <p>Outer ring is CPU temperature, inner ring is GPU temperature. The middle shows the CPU temp, with GPU and liquid temps underneath.</p>
+    <p>Outer ring is CPU temperature, inner ring is GPU temperature. Choose what to show below. With two items they sit side by side, with one it goes big in the middle.</p>
     <div class="preview"><iframe id="pv" title="Preview" src="?kraken=1&amp;demo=1"></iframe></div>
     <p>Pick an accent colour:</p>
     <div class="swatches" id="swatches"></div>
     <div class="row"><input type="color" id="custom" value="#ff3b3b"> Custom colour</div>
+    <label class="tog"><input type="checkbox" id="t_cpu" checked> CPU temperature</label>
+    <label class="tog"><input type="checkbox" id="t_gpu" checked> GPU temperature</label>
+    <label class="tog"><input type="checkbox" id="t_liq" checked> Liquid temperature</label>
+    <label class="tog"><input type="checkbox" id="t_ram" checked> RAM usage</label>
     <label class="tog"><input type="checkbox" id="clockToggle" checked> Show NZXT text</label>
   </div>
 </div>
@@ -94,11 +96,31 @@
   // ---- settings (shared between CAM's setup window and the LCD via localStorage) ----
   function get(k, d) { try { var v = localStorage.getItem('kt_' + k); return v === null ? d : v; } catch (e) { return d; } }
   function set(k, v) { try { localStorage.setItem('kt_' + k, v); } catch (e) {} }
+  function show(id, on) { var e = document.getElementById(id); if (e) e.style.display = on ? '' : 'none'; }
+  function layout() {
+    var keys = ['cpu', 'gpu', 'liq'];
+    var on = keys.filter(function (k) { return get(k, '1') === '1'; });
+    var spots = {
+      3: [[205, 230, 1], [435, 230, 1], [320, 385, 1]],
+      2: [[205, 270, 1], [435, 270, 1]],
+      1: [[320, 255, 1.7]]
+    }[on.length] || [];
+    keys.forEach(function (k) {
+      var g = document.getElementById('m_' + k), i = on.indexOf(k);
+      if (!g) return;
+      g.style.display = i < 0 ? 'none' : '';
+      if (i >= 0) g.setAttribute('transform', 'translate(' + spots[i][0] + ',' + spots[i][1] + ') scale(' + spots[i][2] + ')');
+    });
+    var c = get('cpu', '1') === '1', g2 = get('gpu', '1') === '1';
+    show('trackCpu', c); show('barCpu', c); show('trackGpu', g2); show('barGpu', g2);
+    show('m_ram', get('ram', '1') === '1');
+  }
   function applySettings() {
     var accent = params.get('accent') ? '#' + params.get('accent') : get('accent', '#ff3b3b');
     document.documentElement.style.setProperty('--accent', accent);
     var clk = document.getElementById('clock');
     if (clk) clk.style.display = get('clock', '1') === '1' ? '' : 'none';
+    layout();
     return accent;
   }
 
@@ -129,6 +151,11 @@
     var ct = document.getElementById('clockToggle');
     ct.checked = get('clock', '1') === '1';
     ct.onchange = function () { set('clock', ct.checked ? '1' : '0'); refreshPreview(); };
+    ['cpu', 'gpu', 'liq', 'ram'].forEach(function (k) {
+      var cb = document.getElementById('t_' + k);
+      cb.checked = get(k, '1') === '1';
+      cb.onchange = function () { set(k, cb.checked ? '1' : '0'); refreshPreview(); };
+    });
     return;
   }
 
