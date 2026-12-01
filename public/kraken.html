@@ -29,7 +29,7 @@
   .lbl   { font-size: 26px; font-weight: 600; fill: var(--muted); letter-spacing: 4px; }
   .val   { font-size: 88px; font-weight: 700; fill: var(--text); letter-spacing: -2px; }
   .unit  { font-size: 28px; font-weight: 600; fill: var(--muted); }
-  .clock { font-size: 40px; font-weight: 600; fill: var(--muted); letter-spacing: 2px; }
+  .clock { font-size: 40px; font-weight: 700; fill: var(--muted); letter-spacing: 8px; }
   .hot .bar:not(.gpu) { stroke: #ff1e1e; }
 
   /* ---------- Setup view (CAM's configuration window / a normal browser) ---------- */
@@ -58,7 +58,7 @@
     <circle class="track" cx="320" cy="320" r="262" stroke-width="12" id="trackGpu"/>
     <circle class="bar gpu" cx="320" cy="320" r="262" stroke-width="12" id="barGpu"/>
 
-    <text class="clock" x="320" y="150" text-anchor="middle" id="clock">--:--</text>
+    <text class="clock" x="320" y="150" text-anchor="middle" id="clock">NZXT</text>
     <text class="lbl" x="205" y="230" text-anchor="middle">CPU</text>
     <text x="205" y="310" text-anchor="middle"><tspan class="val" id="cpuT">--</tspan><tspan class="unit">°</tspan></text>
 
@@ -67,8 +67,6 @@
 
     <text class="lbl" x="320" y="385" text-anchor="middle">LIQUID</text>
     <text x="320" y="465" text-anchor="middle"><tspan class="val" id="liqT">--</tspan><tspan class="unit">°</tspan></text>
-
-    <text x="320" y="535" text-anchor="middle"><tspan class="unit" id="loads">CPU --% · GPU --%</tspan></text>
   </svg>
 </div>
 
@@ -80,7 +78,7 @@
     <p>Pick an accent colour:</p>
     <div class="swatches" id="swatches"></div>
     <div class="row"><input type="color" id="custom" value="#ff3b3b"> Custom colour</div>
-    <label class="tog"><input type="checkbox" id="clockToggle" checked> Show clock</label>
+    <label class="tog"><input type="checkbox" id="clockToggle" checked> Show NZXT text</label>
   </div>
 </div>
 
@@ -157,20 +155,11 @@
     document.getElementById('cpuT').textContent = n(cpu.temperature);
     document.getElementById('gpuT').textContent = n(gpu.temperature);
     document.getElementById('liqT').textContent = n(kr.liquidTemperature);
-    var cl = typeof cpu.load === 'number' ? Math.round(cpu.load * 100) : '--';
-    var gl = typeof gpu.load === 'number' ? Math.round(gpu.load * 100) : '--';
-    document.getElementById('loads').textContent = 'CPU ' + cl + '% · GPU ' + gl + '%';
     fill(cpuArc, (cpu.temperature - MIN) / (MAX - MIN));
     fill(gpuArc, (gpu.temperature - MIN) / (MAX - MIN));
     document.querySelector('#lcd svg').classList.toggle('hot', cpu.temperature >= 85);
   }
 
-  function tick() {
-    var t = new Date();
-    document.getElementById('clock').textContent =
-      String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
-  }
-  tick(); setInterval(tick, 1000);
 
   // Real data from NZXT CAM (sent once a second)
   var gotReal = false;
