@@ -28,6 +28,7 @@
   .deg   { font-size: 64px; font-weight: 600; fill: var(--accent); }
   .lbl   { font-size: 26px; font-weight: 600; fill: var(--muted); letter-spacing: 4px; }
   .val   { font-size: 88px; font-weight: 700; fill: var(--text); letter-spacing: -2px; }
+  .ramv  { font-size: 34px; font-weight: 700; fill: var(--text); }
   .unit  { font-size: 28px; font-weight: 600; fill: var(--muted); }
   .clock { font-size: 40px; font-weight: 700; fill: var(--text); letter-spacing: 8px; }
   .hot .bar:not(.gpu) { stroke: #ff1e1e; }
@@ -67,6 +68,8 @@
 
     <text class="lbl" x="320" y="385" text-anchor="middle">LIQUID</text>
     <text x="320" y="465" text-anchor="middle"><tspan class="val" id="liqT">--</tspan><tspan class="unit">°</tspan></text>
+
+    <text x="320" y="535" text-anchor="middle"><tspan class="lbl">RAM </tspan><tspan class="ramv" id="ramP">--</tspan><tspan class="ramv">%</tspan></text>
   </svg>
 </div>
 
@@ -155,6 +158,8 @@
     document.getElementById('cpuT').textContent = n(cpu.temperature);
     document.getElementById('gpuT').textContent = n(gpu.temperature);
     document.getElementById('liqT').textContent = n(kr.liquidTemperature);
+    var ram = d.ram || {};
+    document.getElementById('ramP').textContent = (ram.totalSize > 0 && typeof ram.inUse === 'number') ? Math.round(ram.inUse / ram.totalSize * 100) : '--';
     fill(cpuArc, (cpu.temperature - MIN) / (MAX - MIN));
     fill(gpuArc, (gpu.temperature - MIN) / (MAX - MIN));
     document.querySelector('#lcd svg').classList.toggle('hot', cpu.temperature >= 85);
@@ -176,7 +181,8 @@
       render({
         cpus: [{ temperature: 52 + 14 * Math.sin(s), load: 0.35 + 0.25 * Math.sin(s * 1.3) }],
         gpus: [{ temperature: 45 + 10 * Math.sin(s * 0.7 + 1), load: 0.4 + 0.3 * Math.sin(s * 0.9) }],
-        kraken: { liquidTemperature: 31 + 2 * Math.sin(s * 0.3) }
+        kraken: { liquidTemperature: 31 + 2 * Math.sin(s * 0.3) },
+        ram: { totalSize: 32768, inUse: 13000 + 2500 * Math.sin(s * 0.4) }
       });
       setTimeout(fake, 1000);
     })();
