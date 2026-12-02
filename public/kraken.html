@@ -65,13 +65,16 @@
     <text class="time" x="320" y="76" text-anchor="middle" id="time">--:--</text>
     <text class="clock" x="320" y="135" text-anchor="middle" id="clock">NZXT</text>
     <g id="m_cpu"><text class="lbl" x="0" y="0" text-anchor="middle">CPU</text>
-      <text x="0" y="90" text-anchor="middle"><tspan class="val" id="cpuT">--</tspan><tspan class="deg" dx="4" dy="-52">°</tspan></text>
+      <text x="0" y="90" text-anchor="middle"><tspan class="val" id="cpuT">--</tspan></text>
+      <text class="deg" id="d_cpu" x="0" y="38">°</text>
       <text class="use" x="0" y="146" text-anchor="middle"><tspan id="cpuL">--</tspan>%</text></g>
     <g id="m_gpu"><text class="lbl" x="0" y="0" text-anchor="middle">GPU</text>
-      <text x="0" y="90" text-anchor="middle"><tspan class="val" id="gpuT">--</tspan><tspan class="deg" dx="4" dy="-52">°</tspan></text>
+      <text x="0" y="90" text-anchor="middle"><tspan class="val" id="gpuT">--</tspan></text>
+      <text class="deg" id="d_gpu" x="0" y="38">°</text>
       <text class="use" x="0" y="146" text-anchor="middle"><tspan id="gpuL">--</tspan>%</text></g>
     <g id="m_liq"><text class="lbl" x="0" y="0" text-anchor="middle">LIQUID</text>
-      <text x="0" y="90" text-anchor="middle"><tspan class="val" id="liqT">--</tspan><tspan class="deg" dx="4" dy="-52">°</tspan></text></g>
+      <text x="0" y="90" text-anchor="middle"><tspan class="val" id="liqT">--</tspan></text>
+      <text class="deg" id="d_liq" x="0" y="38">°</text></g>
 
     <text id="m_ram" x="320" y="606" text-anchor="middle"><tspan class="ramlbl">RAM </tspan><tspan class="ramv" id="ramP">--</tspan><tspan class="ramv">%</tspan></text>
   </svg>
@@ -121,6 +124,10 @@
       2: [[175, 215, 1.3], [465, 215, 1.3]],
       1: [[320, 185, 2.1]]
     })[on.length] || [];
+    if (on.length === 1 && spots.length) {
+      var hasUse = on[0] !== 'liq' && get('use', '1') === '1';
+      spots[0][1] = rings ? (hasUse ? 213 : 260) : (hasUse ? 222 : 280);
+    }
     keys.forEach(function (k) {
       var g = document.getElementById('m_' + k), i = on.indexOf(k);
       if (!g) return;
@@ -202,6 +209,19 @@
       String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
   }
   tick(); setInterval(tick, 1000);
+  setTimeout(function () { positionDeg(); }, 0); setTimeout(function () { positionDeg(); }, 1500);
+
+  // keep each number centred on its own, with the degree sign just to its right
+  function positionDeg() {
+    ['cpu', 'gpu', 'liq'].forEach(function (k) {
+      try {
+        var t = document.getElementById(k + 'T').parentNode, d = document.getElementById('d_' + k);
+        var b = t.getBBox();
+        if (b.width) d.setAttribute('x', b.x + b.width + 4);
+      } catch (e) {}
+    });
+  }
+  window.addEventListener('storage', function () { setTimeout(positionDeg, 0); });
 
   function n(v) { return (typeof v === 'number' && isFinite(v)) ? Math.round(v) : '--'; }
   var MIN = 20, MAX = 95; // temperature range shown on the rings (°C)
@@ -215,6 +235,7 @@
     document.getElementById('cpuL').textContent = pc(cpu.load);
     document.getElementById('gpuL').textContent = pc(gpu.load);
     var ram = d.ram || {};
+    setTimeout(positionDeg, 0);
     document.getElementById('ramP').textContent = (ram.totalSize > 0 && typeof ram.inUse === 'number') ? Math.round(ram.inUse / ram.totalSize * 100) : '--';
     fill(cpuArc, (cpu.temperature - MIN) / (MAX - MIN));
     fill(gpuArc, (gpu.temperature - MIN) / (MAX - MIN));
