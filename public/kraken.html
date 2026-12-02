@@ -32,6 +32,7 @@
   .use   { font-size: 40px; font-weight: 600; fill: #d0d0d0; }
   .deg   { font-size: 46px; font-weight: 700; fill: var(--text); }
   .unit  { font-size: 28px; font-weight: 600; fill: var(--muted); }
+  .time  { font-size: 38px; font-weight: 700; fill: var(--text); letter-spacing: 3px; }
   .clock { font-size: 54px; font-weight: 700; fill: var(--text); letter-spacing: 8px; }
   .hot .bar:not(.gpu) { stroke: #ff1e1e; }
 
@@ -61,7 +62,8 @@
     <circle class="track" cx="320" cy="320" r="262" stroke-width="12" id="trackGpu"/>
     <circle class="bar gpu" cx="320" cy="320" r="262" stroke-width="12" id="barGpu"/>
 
-    <text class="clock" x="320" y="125" text-anchor="middle" id="clock">NZXT</text>
+    <text class="time" x="320" y="76" text-anchor="middle" id="time">--:--</text>
+    <text class="clock" x="320" y="135" text-anchor="middle" id="clock">NZXT</text>
     <g id="m_cpu"><text class="lbl" x="0" y="0" text-anchor="middle">CPU</text>
       <text x="0" y="90" text-anchor="middle"><tspan class="val" id="cpuT">--</tspan><tspan class="deg" dx="4" dy="-52">°</tspan></text>
       <text class="use" x="0" y="146" text-anchor="middle"><tspan id="cpuL">--</tspan>%</text></g>
@@ -87,6 +89,7 @@
     <label class="tog"><input type="checkbox" id="t_gpu" checked> GPU temperature</label>
     <label class="tog"><input type="checkbox" id="t_liq" checked> Liquid temperature</label>
     <label class="tog"><input type="checkbox" id="t_ram" checked> RAM usage</label>
+    <label class="tog"><input type="checkbox" id="t_time" checked> Current time (hidden while the circles are on)</label>
     <label class="tog"><input type="checkbox" id="t_use" checked> CPU and GPU usage (under the temperatures)</label>
     <label class="tog"><input type="checkbox" id="t_deg" checked> Degree symbol (&deg;) on temperatures</label>
     <label class="tog"><input type="checkbox" id="t_rings"> Temperature circles (CPU outer, GPU inner)</label>
@@ -128,6 +131,7 @@
     [].forEach.call(document.querySelectorAll('.deg'), function (e) { e.style.display = get('deg', '1') === '1' ? '' : 'none'; });
     show('trackCpu', c); show('barCpu', c); show('trackGpu', g2); show('barGpu', g2);
     show('m_ram', get('ram', '1') === '1');
+    show('time', !rings && get('time', '1') === '1');
     [].forEach.call(document.querySelectorAll('.use'), function (e) { e.style.display = get('use', '1') === '1' ? '' : 'none'; });
   }
   function applySettings() {
@@ -166,7 +170,7 @@
     var ct = document.getElementById('clockToggle');
     ct.checked = get('clock', '1') === '1';
     ct.onchange = function () { set('clock', ct.checked ? '1' : '0'); refreshPreview(); };
-    ['cpu', 'gpu', 'liq', 'ram', 'use', 'deg', 'rings'].forEach(function (k) {
+    ['cpu', 'gpu', 'liq', 'ram', 'time', 'use', 'deg', 'rings'].forEach(function (k) {
       var cb = document.getElementById('t_' + k);
       cb.checked = get(k, k === 'rings' ? '0' : '1') === '1';
       cb.onchange = function () { set(k, cb.checked ? '1' : '0'); refreshPreview(); };
@@ -192,6 +196,13 @@
     frac = Math.max(0, Math.min(1, frac || 0));
     arc.el.setAttribute('stroke-dashoffset', arc.len * (1 - frac));
   }
+  function tick() {
+    var t = new Date();
+    document.getElementById('time').textContent =
+      String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+  }
+  tick(); setInterval(tick, 1000);
+
   function n(v) { return (typeof v === 'number' && isFinite(v)) ? Math.round(v) : '--'; }
   var MIN = 20, MAX = 95; // temperature range shown on the rings (°C)
 
