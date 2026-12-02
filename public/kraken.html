@@ -25,10 +25,10 @@
            transition: stroke-dashoffset .9s ease, stroke .9s ease; }
   .bar.gpu { stroke: var(--text); opacity: .85; }
   .big   { font-size: 168px; font-weight: 700; fill: var(--text); letter-spacing: -6px; }
-  .deg   { font-size: 64px; font-weight: 600; fill: var(--accent); }
   .lbl   { font-size: 26px; font-weight: 600; fill: var(--muted); letter-spacing: 4px; }
   .val   { font-size: 104px; font-weight: 700; fill: var(--text); letter-spacing: -2px; }
   .ramv  { font-size: 34px; font-weight: 700; fill: var(--text); }
+  .deg   { font-size: 46px; font-weight: 700; fill: var(--text); }
   .unit  { font-size: 28px; font-weight: 600; fill: var(--muted); }
   .clock { font-size: 40px; font-weight: 700; fill: var(--text); letter-spacing: 8px; }
   .hot .bar:not(.gpu) { stroke: #ff1e1e; }
@@ -61,11 +61,11 @@
 
     <text class="clock" x="320" y="150" text-anchor="middle" id="clock">NZXT</text>
     <g id="m_cpu"><text class="lbl" x="0" y="0" text-anchor="middle">CPU</text>
-      <text x="0" y="90" text-anchor="middle"><tspan class="val" id="cpuT">--</tspan></text></g>
+      <text x="0" y="90" text-anchor="middle"><tspan class="val" id="cpuT">--</tspan><tspan class="deg" dx="4" dy="-52">°</tspan></text></g>
     <g id="m_gpu"><text class="lbl" x="0" y="0" text-anchor="middle">GPU</text>
-      <text x="0" y="90" text-anchor="middle"><tspan class="val" id="gpuT">--</tspan></text></g>
+      <text x="0" y="90" text-anchor="middle"><tspan class="val" id="gpuT">--</tspan><tspan class="deg" dx="4" dy="-52">°</tspan></text></g>
     <g id="m_liq"><text class="lbl" x="0" y="0" text-anchor="middle">LIQUID</text>
-      <text x="0" y="90" text-anchor="middle"><tspan class="val" id="liqT">--</tspan></text></g>
+      <text x="0" y="90" text-anchor="middle"><tspan class="val" id="liqT">--</tspan><tspan class="deg" dx="4" dy="-52">°</tspan></text></g>
 
     <text id="m_ram" x="320" y="535" text-anchor="middle"><tspan class="lbl">RAM </tspan><tspan class="ramv" id="ramP">--</tspan><tspan class="ramv">%</tspan></text>
   </svg>
@@ -74,7 +74,7 @@
 <div id="setup">
   <div class="wrap">
     <h1>Lewis's Kraken theme</h1>
-    <p>Outer ring is CPU temperature, inner ring is GPU temperature. Choose what to show below. With two items they sit side by side, with one it goes big in the middle.</p>
+    <p>Choose what to show below. The circles (off by default) show CPU on the outer ring and GPU on the inner ring. With two items they sit side by side, with one it goes big in the middle.</p>
     <div class="preview"><iframe id="pv" title="Preview" src="?kraken=1&amp;demo=1"></iframe></div>
     <p>Pick an accent colour:</p>
     <div class="swatches" id="swatches"></div>
@@ -83,6 +83,8 @@
     <label class="tog"><input type="checkbox" id="t_gpu" checked> GPU temperature</label>
     <label class="tog"><input type="checkbox" id="t_liq" checked> Liquid temperature</label>
     <label class="tog"><input type="checkbox" id="t_ram" checked> RAM usage</label>
+    <label class="tog"><input type="checkbox" id="t_deg" checked> Degree symbol (&deg;) on temperatures</label>
+    <label class="tog"><input type="checkbox" id="t_rings"> Temperature circles (CPU outer, GPU inner)</label>
     <label class="tog"><input type="checkbox" id="clockToggle" checked> Show NZXT text</label>
   </div>
 </div>
@@ -111,7 +113,9 @@
       g.style.display = i < 0 ? 'none' : '';
       if (i >= 0) g.setAttribute('transform', 'translate(' + spots[i][0] + ',' + spots[i][1] + ') scale(' + spots[i][2] + ')');
     });
-    var c = get('cpu', '1') === '1', g2 = get('gpu', '1') === '1';
+    var rings = get('rings', '0') === '1';
+    var c = rings && get('cpu', '1') === '1', g2 = rings && get('gpu', '1') === '1';
+    [].forEach.call(document.querySelectorAll('.deg'), function (e) { e.style.display = get('deg', '1') === '1' ? '' : 'none'; });
     show('trackCpu', c); show('barCpu', c); show('trackGpu', g2); show('barGpu', g2);
     show('m_ram', get('ram', '1') === '1');
   }
@@ -151,9 +155,9 @@
     var ct = document.getElementById('clockToggle');
     ct.checked = get('clock', '1') === '1';
     ct.onchange = function () { set('clock', ct.checked ? '1' : '0'); refreshPreview(); };
-    ['cpu', 'gpu', 'liq', 'ram'].forEach(function (k) {
+    ['cpu', 'gpu', 'liq', 'ram', 'deg', 'rings'].forEach(function (k) {
       var cb = document.getElementById('t_' + k);
-      cb.checked = get(k, '1') === '1';
+      cb.checked = get(k, k === 'rings' ? '0' : '1') === '1';
       cb.onchange = function () { set(k, cb.checked ? '1' : '0'); refreshPreview(); };
     });
     return;
