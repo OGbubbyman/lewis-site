@@ -125,8 +125,7 @@
       1: [[320, 185, 2.1]]
     })[on.length] || [];
     if (on.length === 1 && spots.length) {
-      var hasUse = on[0] !== 'liq' && get('use', '1') === '1';
-      spots[0][1] = rings ? (hasUse ? 213 : 260) : (hasUse ? 222 : 280);
+      spots[0][1] = rings ? 232 : 211; // puts the big number itself in the middle of the screen
     }
     keys.forEach(function (k) {
       var g = document.getElementById('m_' + k), i = on.indexOf(k);
